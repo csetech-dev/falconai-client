@@ -3583,6 +3583,8 @@ model Video {
   analysisStatus    VideoAnalysisStatus  @default(NOT_SENT) @map("analysis_status")
   /// Overall video sentiment derived from segment majority (POSITIVE/NEUTRAL/NEGATIVE/MIXED).
   sentimentLabel    String?              @map("sentiment_label")
+  /// Set when an analyst corrects sentimentLabel by hand; re-analysis then keeps it.
+  sentimentEditedAt DateTime?            @map("sentiment_edited_at")
   ingestionMethod   VideoIngestionMethod @default(CAMPAIGN_SCRAPE) @map("ingestion_method")
   storageUrl        String?              @map("storage_url")
   campaignId        String?              @map("campaign_id")
@@ -3759,6 +3761,7 @@ model VideoAiJob {
   requestedAt     DateTime         @default(now()) @map("requested_at")
   startedAt       DateTime?        @map("started_at")
   completedAt     DateTime?        @map("completed_at")
+  updatedAt       DateTime?        @map("updated_at")
 
   @@index([videoId, status])
   @@map("video_ai_jobs")
