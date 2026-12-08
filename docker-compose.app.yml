@@ -807,6 +807,7 @@ services:
       WORKERS: ${BOT_DETECTION_WORKERS:-2}
       WORKER_API_PASSWORD: ${WORKER_API_PASSWORD:-85234569495721}
       LOG_LEVEL: INFO
+      BOT_DETECTION_ENGINE: ${BOT_DETECTION_ENGINE:-shadow}
     healthcheck:
       interval: 30s
       timeout: 10s
