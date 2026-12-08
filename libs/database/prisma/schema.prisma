@@ -1930,7 +1930,10 @@ model NewsArticle {
 
   @@index([category])
   @@index([sourceWebsite])
-  @@index([contentHash])
+  // contentHash is already @unique — do not add a second btree on the same column.
+  // url must be indexed on its own so ingest can point-lookup without OR-scanning
+  // the whole table (see findExistingNewsArticleByHashOrUrl).
+  @@index([url])
   @@index([campaignId])
   @@index([campaignId, scrapedAt])
   @@index([status])
