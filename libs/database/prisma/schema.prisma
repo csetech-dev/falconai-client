@@ -3590,6 +3590,9 @@ model Video {
   sentimentEditedAt DateTime?            @map("sentiment_edited_at")
   ingestionMethod   VideoIngestionMethod @default(CAMPAIGN_SCRAPE) @map("ingestion_method")
   storageUrl        String?              @map("storage_url")
+  /// When the stored video file was deleted from MinIO after its analysis completed (VideoStorageCleanupService).
+  /// storage_url is kept: the campaign scrapers re-download any video whose storage_url is empty.
+  storagePurgedAt   DateTime?            @map("storage_purged_at")
   campaignId        String?              @map("campaign_id")
   campaign          Campaign?            @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   sourceId          String?              @map("source_id")
