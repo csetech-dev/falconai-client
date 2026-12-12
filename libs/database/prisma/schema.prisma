@@ -1084,6 +1084,32 @@ model RemoteLaneCommand {
   @@map("remote_lane_commands")
 }
 
+// Permanent credential for one browser-extension install. Issued once from a
+// live dashboard login, then used on its own (X-Extension-Token), so the
+// extension keeps working through dashboard logout, inactivity timeouts and
+// access-token expiry. Only the SHA-256 of the token is stored. It stops
+// working only when revoked or when its user is deactivated.
+model ExtensionToken {
+  id               String    @id @default(cuid())
+  userId           String
+  installationId   String
+  tokenHash        String    @unique
+  label            String?
+  extensionVersion String?
+  userAgent        String?   @db.Text
+  origin           String?
+  lastUsedAt       DateTime?
+  lastIp           String?
+  revokedAt        DateTime?
+  revokedReason    String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([installationId])
+  @@map("extension_tokens")
+}
+
 // Dedicated, platform-scoped proxy inventory for social-media scraping.
 // Completely separate from the shared proxy-rotator. One proxy is assigned to at
 // most one account (1:1), so every account/lane gets its own dedicated IP.
@@ -2420,6 +2446,15 @@ model SocialPost {
   caption       String?  @db.Text
   photoUrls     String[]
   photoOcrTexts String[] // OCR extracted text from photos
+  // Per-photo read results, index-aligned to photoUrls and written by Social AI
+  // before it analyses the post. The status tells "no text in the image" apart
+  // from "never read", which an empty photoOcrTexts entry cannot.
+  photoOcrStatuses       String[]  @default([]) // TEXT | NO_TEXT | UNREADABLE | FAILED | "" (not read)
+  photoDescriptions      String[]  @default([]) // what each photo shows, when descriptions are enabled
+  photoReadAt            DateTime?
+  photoReadModel         String?
+  /// "ocr=<hash>" or "ocr=<hash>,desc=<hash>": system_conf_versions.valueHash of the prompts used.
+  photoReadPromptVersion String?
   videoUrl      String?
 
   // Timing
@@ -2503,6 +2538,7 @@ model SocialPost {
   @@index([scrapedAt])
   @@index([viralMonitoringStatus])
   @@index([isViralCandidate])
+  @@index([photoReadAt], map: "social_posts_photo_read_at_idx")
   @@map("social_posts")
 }
 
