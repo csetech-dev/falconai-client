@@ -33,7 +33,7 @@ END $$;
 DO $$ BEGIN
  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
  JOIN pg_namespace n ON n.oid=c.relnamespace
- WHERE n.nspname=current_schema() AND NOT i.indisvalid AND c.relname IN ('keywords_lower_keyword_trgm_idx', 'keywords_lower_keyword_idx', 'news_ai_analysis_trendingKeywords_coalesce_gin_idx', 'news_ai_analysis_topTopics_coalesce_gin_idx', 'news_ai_analysis_summary_trgm_idx', 'news_ai_analysis_what_happened_trgm_idx', 'news_ai_analysis_where_happened_trgm_idx', 'news_ai_analysis_who_involved_trgm_idx', 'news_ai_analysis_between_whom_trgm_idx', 'news_ai_analysis_why_happened_trgm_idx', 'news_ai_analysis_root_cause_trgm_idx', 'news_ai_analysis_what_impact_trgm_idx', 'news_ai_analysis_future_implication_trgm_idx', 'news_ai_analysis_search_tsv_gin_idx', 'news_articles_search_tsv_gin_idx', 'news_articles_category_trgm_idx', 'news_articles_status_published_desc_nl_idx', 'news_articles_fts_expr_idx', 'news_articles_ai_search_tsv_gin_idx', 'post_comments_author_norm_idx'))
+ WHERE n.nspname=current_schema() AND NOT i.indisvalid AND c.relname IN ('keywords_lower_keyword_trgm_idx', 'keywords_lower_keyword_idx', 'news_ai_analysis_trendingKeywords_coalesce_gin_idx', 'news_ai_analysis_topTopics_coalesce_gin_idx', 'news_ai_analysis_summary_trgm_idx', 'news_ai_analysis_what_happened_trgm_idx', 'news_ai_analysis_where_happened_trgm_idx', 'news_ai_analysis_who_involved_trgm_idx', 'news_ai_analysis_between_whom_trgm_idx', 'news_ai_analysis_why_happened_trgm_idx', 'news_ai_analysis_root_cause_trgm_idx', 'news_ai_analysis_what_impact_trgm_idx', 'news_ai_analysis_future_implication_trgm_idx', 'news_ai_analysis_speakers_trgm_idx', 'news_ai_analysis_speaker_statements_trgm_idx', 'news_ai_analysis_search_tsv_gin_idx', 'news_articles_search_tsv_gin_idx', 'news_articles_category_trgm_idx', 'news_articles_status_published_desc_nl_idx', 'news_articles_fts_expr_idx', 'news_articles_ai_search_tsv_gin_idx', 'post_comments_author_norm_idx'))
  THEN RAISE EXCEPTION 'Invalid performance index found. Drop ONLY the invalid named index CONCURRENTLY, then rerun.'; END IF;
 END $$;
 CREATE INDEX CONCURRENTLY IF NOT EXISTS "keywords_lower_keyword_trgm_idx" ON "keywords" USING GIN (LOWER("keyword") gin_trgm_ops);
@@ -61,6 +61,10 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS "news_ai_analysis_root_cause_trgm_idx" O
 CREATE INDEX CONCURRENTLY IF NOT EXISTS "news_ai_analysis_what_impact_trgm_idx" ON "news_ai_analysis" USING GIN (COALESCE("what_impact", '') gin_trgm_ops);
 
 CREATE INDEX CONCURRENTLY IF NOT EXISTS "news_ai_analysis_future_implication_trgm_idx" ON "news_ai_analysis" USING GIN (COALESCE("future_implication", '') gin_trgm_ops);
+
+CREATE INDEX CONCURRENTLY IF NOT EXISTS "news_ai_analysis_speakers_trgm_idx" ON "news_ai_analysis" USING GIN (COALESCE("speakers", '') gin_trgm_ops);
+
+CREATE INDEX CONCURRENTLY IF NOT EXISTS "news_ai_analysis_speaker_statements_trgm_idx" ON "news_ai_analysis" USING GIN (COALESCE("speaker_statements", '') gin_trgm_ops);
 
 CREATE INDEX CONCURRENTLY IF NOT EXISTS "news_ai_analysis_search_tsv_gin_idx" ON "news_ai_analysis" USING GIN ("search_tsv") WHERE "search_tsv" IS NOT NULL;
 
@@ -136,6 +140,8 @@ BEGIN
     coalesce(NEW."root_cause", '') || ' ' ||
     coalesce(NEW."what_impact", '') || ' ' ||
     coalesce(NEW."future_implication", '') || ' ' ||
+    coalesce(NEW."speakers", '') || ' ' ||
+    coalesce(NEW."speaker_statements", '') || ' ' ||
     coalesce(NEW."detailedInsights", '') || ' ' ||
     coalesce((NEW."trendingKeywords")::text, '') || ' ' ||
     coalesce((NEW."topTopics")::text, '')
@@ -302,7 +308,7 @@ DECLARE
 BEGIN
  SELECT string_agg(want.name || CASE WHEN c.oid IS NULL THEN ' (missing)' ELSE ' (INVALID)' END, ', ' ORDER BY want.name)
  INTO bad
- FROM unnest(ARRAY['keywords_lower_keyword_trgm_idx', 'keywords_lower_keyword_idx', 'news_ai_analysis_trendingKeywords_coalesce_gin_idx', 'news_ai_analysis_topTopics_coalesce_gin_idx', 'news_ai_analysis_summary_trgm_idx', 'news_ai_analysis_what_happened_trgm_idx', 'news_ai_analysis_where_happened_trgm_idx', 'news_ai_analysis_who_involved_trgm_idx', 'news_ai_analysis_between_whom_trgm_idx', 'news_ai_analysis_why_happened_trgm_idx', 'news_ai_analysis_root_cause_trgm_idx', 'news_ai_analysis_what_impact_trgm_idx', 'news_ai_analysis_future_implication_trgm_idx', 'news_ai_analysis_search_tsv_gin_idx', 'news_articles_search_tsv_gin_idx', 'news_articles_category_trgm_idx', 'news_articles_status_published_desc_nl_idx', 'news_articles_fts_expr_idx', 'news_articles_ai_search_tsv_gin_idx', 'post_comments_author_norm_idx']) AS want(name)
+ FROM unnest(ARRAY['keywords_lower_keyword_trgm_idx', 'keywords_lower_keyword_idx', 'news_ai_analysis_trendingKeywords_coalesce_gin_idx', 'news_ai_analysis_topTopics_coalesce_gin_idx', 'news_ai_analysis_summary_trgm_idx', 'news_ai_analysis_what_happened_trgm_idx', 'news_ai_analysis_where_happened_trgm_idx', 'news_ai_analysis_who_involved_trgm_idx', 'news_ai_analysis_between_whom_trgm_idx', 'news_ai_analysis_why_happened_trgm_idx', 'news_ai_analysis_root_cause_trgm_idx', 'news_ai_analysis_what_impact_trgm_idx', 'news_ai_analysis_future_implication_trgm_idx', 'news_ai_analysis_speakers_trgm_idx', 'news_ai_analysis_speaker_statements_trgm_idx', 'news_ai_analysis_search_tsv_gin_idx', 'news_articles_search_tsv_gin_idx', 'news_articles_category_trgm_idx', 'news_articles_status_published_desc_nl_idx', 'news_articles_fts_expr_idx', 'news_articles_ai_search_tsv_gin_idx', 'post_comments_author_norm_idx']) AS want(name)
  LEFT JOIN pg_namespace n ON n.nspname = current_schema()
  LEFT JOIN pg_class c ON c.relname = want.name AND c.relnamespace = n.oid
  LEFT JOIN pg_index i ON i.indexrelid = c.oid

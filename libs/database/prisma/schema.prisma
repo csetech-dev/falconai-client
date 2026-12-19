@@ -3167,6 +3167,12 @@ model PostAIAnalysis {
   contentClassification String[] @default([]) // ["PROPAGANDA","DISINFORMATION","INCITING"] or []
   classificationReason  Json? // {"PROPAGANDA":"...","INCITING":"..."} or {"NONE":"..."}
 
+  /// One of the desk's 12 shift-report categories (SOCIAL_POST_CATEGORIES key),
+  /// from the [FALCON_NSI_CATEGORY] section of the main analysis call. Null = not classified.
+  category      String?
+  /// Model that set the category.
+  categoryModel String?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -3186,6 +3192,7 @@ model PostAIAnalysis {
   @@index([postId, sentimentLabel], map: "post_ai_analysis_postId_sentimentLabel_idx")
   @@index([lastAnalyzedAt])
   @@index([contentClassification])
+  @@index([category], map: "post_ai_analysis_category_idx")
   @@map("post_ai_analysis")
 }
 
@@ -3234,6 +3241,8 @@ model NewsAIAnalysis {
   rootCause         String?   @map("root_cause") @db.Text // কারণ কী ছিল?
   whatImpact        String?   @map("what_impact") @db.Text // এর প্রভাব কী?
   futureImplication String?   @map("future_implication") @db.Text // ভবিষ্যৎ ইঙ্গিত কী?
+  speakers          String?   @db.Text // বক্তা — one speaker per line
+  speakerStatements String?   @map("speaker_statements") @db.Text // বক্তা কী বলেছেন
 
   // Detailed Analysis
   detailedInsights String?  @db.Text // Comprehensive multi-paragraph analysis
@@ -3655,6 +3664,18 @@ model Video {
   nextSnapshotAt           DateTime? @map("next_snapshot_at")
   badVideoExpiresAt        DateTime? @map("bad_video_expires_at")
 
+  /// What the video is about, from its topics. The list depends on the channel:
+  /// "news" = the news AI's 19 slugs, "social" = the desk's 12 (SOCIAL_POST_CATEGORIES).
+  /// Keys overlap between the two lists, so always read with topicCategoryScheme.
+  topicCategoryScheme  String?   @map("topic_category_scheme")
+  /// Main category: the one with the most topic mentions.
+  topicCategory        String?   @map("topic_category")
+  /// Every category the topics touch, main one first.
+  topicCategoryKeys    String[]  @default([]) @map("topic_category_keys")
+  topicCategoryModel   String?   @map("topic_category_model")
+  /// Set when classified; older than analyzedAt means the video was re-analysed since.
+  topicCategorizedAt   DateTime? @map("topic_categorized_at")
+
   aiJobs           VideoAiJob[]
   speakers         VideoSpeaker[]
   segments         VideoSegment[]
@@ -3673,6 +3694,7 @@ model Video {
   @@index([analysisStatus], map: "video_analysis_status_idx")
   @@index([ingestionMethod], map: "video_ingestion_method_idx")
   @@index([sentimentLabel], map: "video_sentiment_label_idx")
+  @@index([topicCategoryScheme, topicCategory], map: "video_topic_category_idx")
   @@map("videos")
 }
 
@@ -3761,6 +3783,8 @@ model VideoTopic {
   label        String
   mentionCount Int    @default(0) @map("mention_count")
   sortOrder    Int    @default(0) @map("sort_order")
+  /// Category key in the video's topicCategoryScheme; null = not classified.
+  category     String?
 
   /// First time this topic was seen for this video, preserved across
   /// re-analysis. Re-analysis used to delete and recreate every topic, so a
@@ -3899,6 +3923,30 @@ model SpeakerIdentityRejection {
   @@unique([speakerId, identityCampaignId], map: "speaker_identity_rejections_speaker_identity_key")
   @@index([identityCampaignId], map: "speaker_identity_rejections_identity_campaign_id_idx")
   @@map("speaker_identity_rejections")
+}
+
+/// Audit trail of speaker repairs, written by falcon-ai-service's talk-show
+/// worker (kind 'merge', every same-voice + same-face merge) and its one-off
+/// repair scripts ('unmerge', 'unlink', 'relabel'). Created there with raw SQL,
+/// never by Prisma; modelled here so the schema sync stops treating it as drift
+/// to DROP. Columns, types and NOT NULLs match the live table exactly.
+model SpeakerMergeLog {
+  id            String   @id // gen_random_uuid()::text, set by the writer
+  kind          String   @default("merge")
+  videoId       String   @map("video_id")
+  keeperId      String   @map("keeper_id")
+  mergedId      String   @map("merged_id")
+  refId         String?  @map("ref_id")
+  otherId       String?  @map("other_id")
+  similarity    Float?   @db.Real
+  segmentsMoved Int      @default(0) @map("segments_moved")
+  imagesMoved   Int      @default(0) @map("images_moved")
+  keeperLabel   String?  @map("keeper_label")
+  mergedLabel   String?  @map("merged_label")
+  note          String?
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@map("speaker_merge_log")
 }
 
 model VideoSpeakerImage {

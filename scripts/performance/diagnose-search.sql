@@ -165,6 +165,8 @@ WITH matched_ai_articles AS (
             OR COALESCE(a."root_cause", '') ILIKE '%ঢাকা%'
             OR COALESCE(a."what_impact", '') ILIKE '%ঢাকা%'
             OR COALESCE(a."future_implication", '') ILIKE '%ঢাকা%'
+            OR COALESCE(a."speakers", '') ILIKE '%ঢাকা%'
+            OR COALESCE(a."speaker_statements", '') ILIKE '%ঢাকা%'
         ))
         OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'ঢাকা'))
       )
@@ -217,6 +219,8 @@ WITH matched_ai_articles AS (
             OR COALESCE(a."root_cause", '') ILIKE '%election%'
             OR COALESCE(a."what_impact", '') ILIKE '%election%'
             OR COALESCE(a."future_implication", '') ILIKE '%election%'
+            OR COALESCE(a."speakers", '') ILIKE '%election%'
+            OR COALESCE(a."speaker_statements", '') ILIKE '%election%'
         ))
         OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'election'))
       )
@@ -279,6 +283,8 @@ WITH matched_ai_articles AS (
             OR COALESCE(a."root_cause", '') ILIKE '%ঢাকা%'
             OR COALESCE(a."what_impact", '') ILIKE '%ঢাকা%'
             OR COALESCE(a."future_implication", '') ILIKE '%ঢাকা%'
+            OR COALESCE(a."speakers", '') ILIKE '%ঢাকা%'
+            OR COALESCE(a."speaker_statements", '') ILIKE '%ঢাকা%'
         ))
         OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'ঢাকা'))
       )
@@ -348,6 +354,8 @@ WITH matched_ai_articles AS (
             OR COALESCE(a."root_cause", '') ILIKE '%election%'
             OR COALESCE(a."what_impact", '') ILIKE '%election%'
             OR COALESCE(a."future_implication", '') ILIKE '%election%'
+            OR COALESCE(a."speakers", '') ILIKE '%election%'
+            OR COALESCE(a."speaker_statements", '') ILIKE '%election%'
         ))
         OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'election'))
       )
@@ -415,6 +423,8 @@ WITH matched_ai_articles AS (
             OR COALESCE(a."root_cause", '') ILIKE '%election%'
             OR COALESCE(a."what_impact", '') ILIKE '%election%'
             OR COALESCE(a."future_implication", '') ILIKE '%election%'
+            OR COALESCE(a."speakers", '') ILIKE '%election%'
+            OR COALESCE(a."speaker_statements", '') ILIKE '%election%'
         ))
         OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'election'))
       )
@@ -555,6 +565,8 @@ WHERE a."articleId" = na.id AND (
   OR COALESCE(a."root_cause", '') ILIKE '%ঢাকা%'
   OR COALESCE(a."what_impact", '') ILIKE '%ঢাকা%'
   OR COALESCE(a."future_implication", '') ILIKE '%ঢাকা%'
+  OR COALESCE(a."speakers", '') ILIKE '%ঢাকা%'
+  OR COALESCE(a."speaker_statements", '') ILIKE '%ঢাকা%'
   ))
   OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'ঢাকা'))
   )
@@ -598,6 +610,8 @@ WHERE a."articleId" = na.id AND (
   OR COALESCE(a."root_cause", '') ILIKE '%ঢাকা%'
   OR COALESCE(a."what_impact", '') ILIKE '%ঢাকা%'
   OR COALESCE(a."future_implication", '') ILIKE '%ঢাকা%'
+  OR COALESCE(a."speakers", '') ILIKE '%ঢাকা%'
+  OR COALESCE(a."speaker_statements", '') ILIKE '%ঢাকা%'
   ))
   OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'ঢাকা'))
   )
@@ -640,6 +654,8 @@ WHERE a."articleId" = na.id AND (
   OR COALESCE(a."root_cause", '') ILIKE '%ঢাকা%'
   OR COALESCE(a."what_impact", '') ILIKE '%ঢাকা%'
   OR COALESCE(a."future_implication", '') ILIKE '%ঢাকা%'
+  OR COALESCE(a."speakers", '') ILIKE '%ঢাকা%'
+  OR COALESCE(a."speaker_statements", '') ILIKE '%ঢাকা%'
   ))
   OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'ঢাকা'))
   )
@@ -677,6 +693,8 @@ WHERE a."articleId" = na.id AND (
   OR COALESCE(a."root_cause", '') ILIKE '%ঢাকা%'
   OR COALESCE(a."what_impact", '') ILIKE '%ঢাকা%'
   OR COALESCE(a."future_implication", '') ILIKE '%ঢাকা%'
+  OR COALESCE(a."speakers", '') ILIKE '%ঢাকা%'
+  OR COALESCE(a."speaker_statements", '') ILIKE '%ঢাকা%'
   ))
   OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'ঢাকা'))
   )
@@ -779,6 +797,8 @@ WHERE a."articleId" = na.id AND (
   OR COALESCE(a."root_cause", '') ILIKE '%ঢাকা%'
   OR COALESCE(a."what_impact", '') ILIKE '%ঢাকা%'
   OR COALESCE(a."future_implication", '') ILIKE '%ঢাকা%'
+  OR COALESCE(a."speakers", '') ILIKE '%ঢাকা%'
+  OR COALESCE(a."speaker_statements", '') ILIKE '%ঢাকা%'
   ))
   OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'ঢাকা'))
   )
@@ -822,6 +842,8 @@ WHERE a."articleId" = na.id AND (
   OR COALESCE(a."root_cause", '') ILIKE '%ঢাকা%'
   OR COALESCE(a."what_impact", '') ILIKE '%ঢাকা%'
   OR COALESCE(a."future_implication", '') ILIKE '%ঢাকা%'
+  OR COALESCE(a."speakers", '') ILIKE '%ঢাকা%'
+  OR COALESCE(a."speaker_statements", '') ILIKE '%ঢাকা%'
   ))
   OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'ঢাকা'))
   )
@@ -864,6 +886,8 @@ WHERE a."articleId" = na.id AND (
   OR COALESCE(a."root_cause", '') ILIKE '%ঢাকা%'
   OR COALESCE(a."what_impact", '') ILIKE '%ঢাকা%'
   OR COALESCE(a."future_implication", '') ILIKE '%ঢাকা%'
+  OR COALESCE(a."speakers", '') ILIKE '%ঢাকা%'
+  OR COALESCE(a."speaker_statements", '') ILIKE '%ঢাকা%'
   ))
   OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'ঢাকা'))
   )
@@ -901,6 +925,8 @@ WHERE a."articleId" = na.id AND (
   OR COALESCE(a."root_cause", '') ILIKE '%ঢাকা%'
   OR COALESCE(a."what_impact", '') ILIKE '%ঢাকা%'
   OR COALESCE(a."future_implication", '') ILIKE '%ঢাকা%'
+  OR COALESCE(a."speakers", '') ILIKE '%ঢাকা%'
+  OR COALESCE(a."speaker_statements", '') ILIKE '%ঢাকা%'
   ))
   OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'ঢাকা'))
   )
@@ -1003,6 +1029,8 @@ WHERE a."articleId" = na.id AND (
   OR COALESCE(a."root_cause", '') ILIKE '%election%'
   OR COALESCE(a."what_impact", '') ILIKE '%election%'
   OR COALESCE(a."future_implication", '') ILIKE '%election%'
+  OR COALESCE(a."speakers", '') ILIKE '%election%'
+  OR COALESCE(a."speaker_statements", '') ILIKE '%election%'
   ))
   OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'election'))
   )
@@ -1046,6 +1074,8 @@ WHERE a."articleId" = na.id AND (
   OR COALESCE(a."root_cause", '') ILIKE '%election%'
   OR COALESCE(a."what_impact", '') ILIKE '%election%'
   OR COALESCE(a."future_implication", '') ILIKE '%election%'
+  OR COALESCE(a."speakers", '') ILIKE '%election%'
+  OR COALESCE(a."speaker_statements", '') ILIKE '%election%'
   ))
   OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'election'))
   )
@@ -1088,6 +1118,8 @@ WHERE a."articleId" = na.id AND (
   OR COALESCE(a."root_cause", '') ILIKE '%election%'
   OR COALESCE(a."what_impact", '') ILIKE '%election%'
   OR COALESCE(a."future_implication", '') ILIKE '%election%'
+  OR COALESCE(a."speakers", '') ILIKE '%election%'
+  OR COALESCE(a."speaker_statements", '') ILIKE '%election%'
   ))
   OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'election'))
   )
@@ -1125,6 +1157,8 @@ WHERE a."articleId" = na.id AND (
   OR COALESCE(a."root_cause", '') ILIKE '%election%'
   OR COALESCE(a."what_impact", '') ILIKE '%election%'
   OR COALESCE(a."future_implication", '') ILIKE '%election%'
+  OR COALESCE(a."speakers", '') ILIKE '%election%'
+  OR COALESCE(a."speaker_statements", '') ILIKE '%election%'
   ))
   OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'election'))
   )
@@ -1227,6 +1261,8 @@ WHERE a."articleId" = na.id AND (
   OR COALESCE(a."root_cause", '') ILIKE '%নির্বাচন%'
   OR COALESCE(a."what_impact", '') ILIKE '%নির্বাচন%'
   OR COALESCE(a."future_implication", '') ILIKE '%নির্বাচন%'
+  OR COALESCE(a."speakers", '') ILIKE '%নির্বাচন%'
+  OR COALESCE(a."speaker_statements", '') ILIKE '%নির্বাচন%'
   ))
   OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'নির্বাচন'))
   )
@@ -1270,6 +1306,8 @@ WHERE a."articleId" = na.id AND (
   OR COALESCE(a."root_cause", '') ILIKE '%নির্বাচন%'
   OR COALESCE(a."what_impact", '') ILIKE '%নির্বাচন%'
   OR COALESCE(a."future_implication", '') ILIKE '%নির্বাচন%'
+  OR COALESCE(a."speakers", '') ILIKE '%নির্বাচন%'
+  OR COALESCE(a."speaker_statements", '') ILIKE '%নির্বাচন%'
   ))
   OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'নির্বাচন'))
   )
@@ -1312,6 +1350,8 @@ WHERE a."articleId" = na.id AND (
   OR COALESCE(a."root_cause", '') ILIKE '%নির্বাচন%'
   OR COALESCE(a."what_impact", '') ILIKE '%নির্বাচন%'
   OR COALESCE(a."future_implication", '') ILIKE '%নির্বাচন%'
+  OR COALESCE(a."speakers", '') ILIKE '%নির্বাচন%'
+  OR COALESCE(a."speaker_statements", '') ILIKE '%নির্বাচন%'
   ))
   OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'নির্বাচন'))
   )
@@ -1349,6 +1389,8 @@ WHERE a."articleId" = na.id AND (
   OR COALESCE(a."root_cause", '') ILIKE '%নির্বাচন%'
   OR COALESCE(a."what_impact", '') ILIKE '%নির্বাচন%'
   OR COALESCE(a."future_implication", '') ILIKE '%নির্বাচন%'
+  OR COALESCE(a."speakers", '') ILIKE '%নির্বাচন%'
+  OR COALESCE(a."speaker_statements", '') ILIKE '%নির্বাচন%'
   ))
   OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'নির্বাচন'))
   )
@@ -1496,7 +1538,9 @@ FROM ((
              OR COALESCE(a."why_happened", '') ILIKE '%election%'
              OR COALESCE(a."root_cause", '') ILIKE '%election%'
              OR COALESCE(a."what_impact", '') ILIKE '%election%'
-             OR COALESCE(a."future_implication", '') ILIKE '%election%')
+             OR COALESCE(a."future_implication", '') ILIKE '%election%'
+             OR COALESCE(a."speakers", '') ILIKE '%election%'
+             OR COALESCE(a."speaker_statements", '') ILIKE '%election%')
             OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'election'))))
     ORDER BY na."publishedAt" DESC NULLS LAST, na."id" DESC LIMIT 500
 )) u
@@ -1532,7 +1576,9 @@ FROM ((
              OR COALESCE(a."why_happened", '') ILIKE '%ঢাকা%'
              OR COALESCE(a."root_cause", '') ILIKE '%ঢাকা%'
              OR COALESCE(a."what_impact", '') ILIKE '%ঢাকা%'
-             OR COALESCE(a."future_implication", '') ILIKE '%ঢাকা%')
+             OR COALESCE(a."future_implication", '') ILIKE '%ঢাকা%'
+             OR COALESCE(a."speakers", '') ILIKE '%ঢাকা%'
+             OR COALESCE(a."speaker_statements", '') ILIKE '%ঢাকা%')
             OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', 'ঢাকা'))))
     ORDER BY na."publishedAt" DESC NULLS LAST, na."id" DESC LIMIT 500
 )) u
@@ -1676,7 +1722,9 @@ FROM ((
                  OR COALESCE(a."why_happened", '') ILIKE $8
                  OR COALESCE(a."root_cause", '') ILIKE $8
                  OR COALESCE(a."what_impact", '') ILIKE $8
-                 OR COALESCE(a."future_implication", '') ILIKE $8))
+                 OR COALESCE(a."future_implication", '') ILIKE $8
+                 OR COALESCE(a."speakers", '') ILIKE $8
+                 OR COALESCE(a."speaker_statements", '') ILIKE $8))
                     OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', $7))
                   )
             )
@@ -1769,7 +1817,9 @@ FROM ((
                  OR COALESCE(a."why_happened", '') ILIKE $8
                  OR COALESCE(a."root_cause", '') ILIKE $8
                  OR COALESCE(a."what_impact", '') ILIKE $8
-                 OR COALESCE(a."future_implication", '') ILIKE $8))
+                 OR COALESCE(a."future_implication", '') ILIKE $8
+                 OR COALESCE(a."speakers", '') ILIKE $8
+                 OR COALESCE(a."speaker_statements", '') ILIKE $8))
                     OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', $7))
                   )
             )
@@ -2118,6 +2168,8 @@ FROM ((
                 OR COALESCE(a."root_cause", '') ILIKE $6
                 OR COALESCE(a."what_impact", '') ILIKE $6
                 OR COALESCE(a."future_implication", '') ILIKE $6
+                OR COALESCE(a."speakers", '') ILIKE $6
+                OR COALESCE(a."speaker_statements", '') ILIKE $6
             ))
                     OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', $5))
                   )
@@ -2409,7 +2461,9 @@ base AS MATERIALIZED (
                      OR COALESCE(a."why_happened", '') ILIKE t.like_nkey
                      OR COALESCE(a."root_cause", '') ILIKE t.like_nkey
                      OR COALESCE(a."what_impact", '') ILIKE t.like_nkey
-                     OR COALESCE(a."future_implication", '') ILIKE t.like_nkey))
+                     OR COALESCE(a."future_implication", '') ILIKE t.like_nkey
+                     OR COALESCE(a."speakers", '') ILIKE t.like_nkey
+                     OR COALESCE(a."speaker_statements", '') ILIKE t.like_nkey))
                    OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', t.term)))
            ) AS s3,
            (NOT t.pre_d_on OR EXISTS (
@@ -2589,7 +2643,9 @@ BEGIN
               OR COALESCE(a."where_happened", '') ILIKE %1$L OR COALESCE(a."who_involved", '') ILIKE %1$L
               OR COALESCE(a."between_whom", '') ILIKE %1$L OR COALESCE(a."why_happened", '') ILIKE %1$L
               OR COALESCE(a."root_cause", '') ILIKE %1$L OR COALESCE(a."what_impact", '') ILIKE %1$L
-              OR COALESCE(a."future_implication", '') ILIKE %1$L))
+              OR COALESCE(a."future_implication", '') ILIKE %1$L
+              OR COALESCE(a."speakers", '') ILIKE %1$L
+              OR COALESCE(a."speaker_statements", '') ILIKE %1$L))
             OR (a."search_tsv" IS NOT NULL AND a."search_tsv" @@ websearch_to_tsquery('simple', %2$L))))$q$, like_pat, term);
         atsv_p := format($q$(na."search_tsv" IS NOT NULL AND na."search_tsv" @@ websearch_to_tsquery('simple', %L))$q$, term);
         FOR s IN 0..1 LOOP

@@ -312,7 +312,8 @@ services:
       # often deploys without these keys in .env.app; do not rely on host env.
       NEWS_INTERNATIONAL_DELAY_MS: "1200000"
       NEWS_INDIAN_MEDIA_DELAY_MS: "1200000"
-      NEWS_SOURCE_TIMEOUT_MS: ${NEWS_SOURCE_TIMEOUT_MS:-180000}
+      NEWS_MINISTER_DELAY_MS: "1800000"
+      NEWS_SOURCE_TIMEOUT_MS: ${NEWS_SOURCE_TIMEOUT_MS:-420000}
       NEWS_SOURCE_MAX_ATTEMPTS: ${NEWS_SOURCE_MAX_ATTEMPTS:-3}
       BOT_DETECTION_WORKER_URL: http://worker-bot-detection:3016
       WORKER_EPAPER_URL: http://worker-epaper:3017
