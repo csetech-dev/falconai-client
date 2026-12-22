@@ -335,6 +335,7 @@ model User {
   campaigns         Campaign[]
   keywords          Keyword[]
   keywordCategories KeywordCategory[]
+  contentCategories ContentCategory[]
   caseFilings       CaseFiling[]
   newsMedia         NewsMedia[]
   groups            Group[]
@@ -3167,11 +3168,14 @@ model PostAIAnalysis {
   contentClassification String[] @default([]) // ["PROPAGANDA","DISINFORMATION","INCITING"] or []
   classificationReason  Json? // {"PROPAGANDA":"...","INCITING":"..."} or {"NONE":"..."}
 
-  /// One of the desk's 12 shift-report categories (SOCIAL_POST_CATEGORIES key),
-  /// from the [FALCON_NSI_CATEGORY] section of the main analysis call. Null = not classified.
-  category      String?
   /// Model that set the category.
   categoryModel String?
+
+  /// One of the desk's 12 shift-report categories, as a content_categories id
+  /// (scheme "social"), from the [FALCON_NSI_CATEGORY] section of the main
+  /// analysis call. Null = not classified.
+  categoryId      Int?             @db.SmallInt
+  contentCategory ContentCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -3192,8 +3196,39 @@ model PostAIAnalysis {
   @@index([postId, sentimentLabel], map: "post_ai_analysis_postId_sentimentLabel_idx")
   @@index([lastAnalyzedAt])
   @@index([contentClassification])
-  @@index([category], map: "post_ai_analysis_category_idx")
+  // Category filter semi-join, like the sentiment one above.
+  @@index([postId, categoryId], map: "post_ai_analysis_postId_categoryId_idx")
+  @@index([categoryId], map: "post_ai_analysis_categoryId_idx")
   @@map("post_ai_analysis")
+}
+
+/// Category lists for AI-classified posts and videos, referenced by id.
+/// Built-in rows and their fixed ids come from seed-content-categories.ts;
+/// never renumber or delete one, retire it with isActive = false.
+model ContentCategory {
+  id          Int      @id @default(autoincrement()) @db.SmallInt
+  /// "social" = the desk's 12, "news" = the news AI's slugs. Keys overlap between lists.
+  scheme      String
+  key         String
+  labelBn     String   @map("label_bn")
+  labelEn     String?  @map("label_en")
+  sortOrder   Int      @default(0) @map("sort_order")
+  isActive    Boolean  @default(true) @map("is_active")
+  /// Added by staff rather than shipped with the app.
+  isCustom    Boolean  @default(false) @map("is_custom")
+  createdById String?  @map("created_by_id")
+  createdBy   User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  postAnalyses  PostAIAnalysis[]
+  videoLinks    VideoCategory[]
+  primaryVideos Video[]          @relation("VideoPrimaryCategory")
+  videoTopics   VideoTopic[]
+
+  @@unique([scheme, key], map: "content_categories_scheme_key_key")
+  @@index([scheme, isActive, sortOrder], map: "content_categories_scheme_active_sort_idx")
+  @@map("content_categories")
 }
 
 model NewsAIAnalysis {
@@ -3664,17 +3699,18 @@ model Video {
   nextSnapshotAt           DateTime? @map("next_snapshot_at")
   badVideoExpiresAt        DateTime? @map("bad_video_expires_at")
 
-  /// What the video is about, from its topics. The list depends on the channel:
-  /// "news" = the news AI's 19 slugs, "social" = the desk's 12 (SOCIAL_POST_CATEGORIES).
-  /// Keys overlap between the two lists, so always read with topicCategoryScheme.
-  topicCategoryScheme  String?   @map("topic_category_scheme")
-  /// Main category: the one with the most topic mentions.
-  topicCategory        String?   @map("topic_category")
-  /// Every category the topics touch, main one first.
-  topicCategoryKeys    String[]  @default([]) @map("topic_category_keys")
+  /// What the video is about, from its topics, written by the video worker
+  /// (falcon-ai-service). The list depends on the channel: content_categories
+  /// scheme "news" (the news AI's slugs) or "social" (the desk's 12).
   topicCategoryModel   String?   @map("topic_category_model")
   /// Set when classified; older than analyzedAt means the video was re-analysed since.
   topicCategorizedAt   DateTime? @map("topic_categorized_at")
+
+  /// Main category: the one with the most topic mentions. Every category the
+  /// topics touch is in `categories`.
+  primaryCategoryId Int?             @map("primary_category_id") @db.SmallInt
+  primaryCategory   ContentCategory? @relation("VideoPrimaryCategory", fields: [primaryCategoryId], references: [id], onDelete: Restrict)
+  categories        VideoCategory[]
 
   aiJobs           VideoAiJob[]
   speakers         VideoSpeaker[]
@@ -3694,8 +3730,29 @@ model Video {
   @@index([analysisStatus], map: "video_analysis_status_idx")
   @@index([ingestionMethod], map: "video_ingestion_method_idx")
   @@index([sentimentLabel], map: "video_sentiment_label_idx")
-  @@index([topicCategoryScheme, topicCategory], map: "video_topic_category_idx")
+  @@index([primaryCategoryId], map: "video_primary_category_idx")
+  @@index([topicCategorizedAt], map: "video_topic_categorized_at_idx")
   @@map("videos")
+}
+
+/// Every category a video's topics touch; is_primary marks the main one.
+/// Category filters read this table through (categoryId, videoId).
+model VideoCategory {
+  videoId      String          @map("video_id")
+  video        Video           @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  categoryId   Int             @map("category_id") @db.SmallInt
+  category     ContentCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  isPrimary    Boolean         @default(false) @map("is_primary")
+  /// Sum of the mentions of the video's topics in this category.
+  mentionCount Int             @default(0) @map("mention_count")
+  /// "ai" or "analyst".
+  source       String          @default("ai")
+  model        String?
+  createdAt    DateTime        @default(now()) @map("created_at")
+
+  @@id([videoId, categoryId])
+  @@index([categoryId, videoId], map: "video_categories_category_video_idx")
+  @@map("video_categories")
 }
 
 // ============================================
@@ -3783,8 +3840,9 @@ model VideoTopic {
   label        String
   mentionCount Int    @default(0) @map("mention_count")
   sortOrder    Int    @default(0) @map("sort_order")
-  /// Category key in the video's topicCategoryScheme; null = not classified.
-  category     String?
+  /// Topic category as a content_categories id; null = not classified.
+  categoryId      Int?             @map("category_id") @db.SmallInt
+  contentCategory ContentCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
   /// First time this topic was seen for this video, preserved across
   /// re-analysis. Re-analysis used to delete and recreate every topic, so a
@@ -3798,6 +3856,7 @@ model VideoTopic {
 
   @@unique([videoId, label])
   @@index([videoId])
+  @@index([categoryId], map: "video_topics_category_id_idx")
   @@map("video_topics")
 }
 
