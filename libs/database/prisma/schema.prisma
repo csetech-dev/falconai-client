@@ -802,6 +802,7 @@ model Campaign {
   profileGroupItems   ProfileGroupItem[]
   engagementStats     CampaignEngagementStats?
   identityMember      ProfileIdentityMember?
+  hiddenNewsAuthor    HiddenNewsAuthor?
 
   @@unique([platform, username])
   @@index([userId])
@@ -1783,6 +1784,19 @@ model ScrapeResultKeyword {
 // =======================
 
 // All the news papers
+/// A news author left out of the Author Profiling list, for every user.
+/// A table of its own, so that hiding does not touch the profile row: its
+/// updatedAt orders that list. The author's articles are not affected.
+model HiddenNewsAuthor {
+  campaignId String   @id @map("campaign_id")
+  hiddenBy   String?  @map("hidden_by")
+  hiddenAt   DateTime @default(now()) @map("hidden_at")
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@map("hidden_news_authors")
+}
+
 model NewsSource {
   id                 String          @id @default(cuid())
   name               String
