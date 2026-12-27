@@ -4017,7 +4017,7 @@ model SpeakerMergeLog {
   keeperLabel   String?  @map("keeper_label")
   mergedLabel   String?  @map("merged_label")
   note          String?
-  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  createdAt     DateTime @default(now()) @map("created_at")
 
   @@map("speaker_merge_log")
 }
